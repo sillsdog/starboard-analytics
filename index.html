@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starboard Analytics</title>
+
+  <!-- ================================================
+       OPEN GRAPH
+       ================================================ -->
+  <meta property="og:title"       content="⭐ Starboard Analytics" />
+  <meta property="og:description" content="⭐ 33,100 stars. 3,894 entries. 9 years of highlights. 240 unique voices." />
+  <meta property="og:image"       content="servericon.webp" />
+  <meta property="og:type"        content="website" />
+  <meta name="twitter:card"       content="summary_large_image" />
+  <meta name="theme-color"        content="#5865F2" />
+  <!-- ================================================ -->
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="icon" type="image/x-icon" href="click.ico" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>" />
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- =====================================================
+     BACKGROUND MUSIC
+     Swap src, cover, title, artist in app.js config
+     ===================================================== -->
+<audio id="bgMusic" loop preload="none">
+  <source src="music/song.ogg" type="audio/ogg">
+  <source src="music/song.mp3" type="audio/mpeg">
+</audio>
+
+<!-- =====================================================
+     MUSIC PLAYER BAR (sticky top)
+     ===================================================== -->
+<div id="music-bar">
+  <div class="marquee-track" aria-hidden="true">
+    <div class="marquee-content" id="marqueeContent">
+      ⭐ welcome to the starboard ⭐ &nbsp;&nbsp;&nbsp; 3,894 entries &nbsp;&nbsp;&nbsp; 9 years of highlights &nbsp;&nbsp;&nbsp; 240 unique voices &nbsp;&nbsp;&nbsp; ⭐ welcome to the starboard ⭐ &nbsp;&nbsp;&nbsp; 3,894 entries &nbsp;&nbsp;&nbsp; 9 years of highlights &nbsp;&nbsp;&nbsp; 240 unique voices &nbsp;&nbsp;&nbsp;
+    </div>
+    <div class="marquee-content" aria-hidden="true">
+      ⭐ welcome to the starboard ⭐ &nbsp;&nbsp;&nbsp; 3,894 entries &nbsp;&nbsp;&nbsp; 9 years of highlights &nbsp;&nbsp;&nbsp; 240 unique voices &nbsp;&nbsp;&nbsp; ⭐ welcome to the starboard ⭐ &nbsp;&nbsp;&nbsp; 3,894 entries &nbsp;&nbsp;&nbsp; 9 years of highlights &nbsp;&nbsp;&nbsp; 240 unique voices &nbsp;&nbsp;&nbsp;
+    </div>
+  </div>
+  <div class="music-bar-inner">
+    <img id="albumArt" src="music/cover.jpg" alt="Album Art" onerror="this.style.display='none'" />
+    <div class="music-info">
+      <span id="songTitle" class="music-title">Loading…</span>
+      <span id="songArtist" class="music-artist"></span>
+    </div>
+    <div class="music-controls">
+      <button id="btnPlayPause" class="music-btn music-btn-play" title="Play / Pause">▐▐</button>
+      <button id="btnMute"      class="music-btn" title="Mute / Unmute">🔊</button>
+      <input  id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.6" class="volume-slider" title="Volume" />
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================
+     PAGE HEADER
+     ===================================================== -->
+<header id="site-header">
+  <div class="header-core">
+    <h1 class="site-title">★ STARBOARD ★</h1>
+    <p class="site-subtitle">ANALYTICS</p>
+  </div>
+
+  <div class="glitter-divider" aria-hidden="true">
+    <span class="glitter-star">✦</span>
+    <span class="glitter-star">✧</span>
+    <span class="glitter-star">✦</span>
+    <span class="glitter-star">✦</span>
+    <span class="glitter-star">✧</span>
+    <span class="glitter-star">✦</span>
+    <span class="glitter-star">✧</span>
+    <span class="glitter-star">✦</span>
+    <span class="glitter-star">✧</span>
+    <span class="glitter-star">✦</span>
+    <span class="glitter-star">✦</span>
+    <span class="glitter-star">✧</span>
+    <span class="glitter-star">✦</span>
+  </div>
+</header>
+
+<!-- =====================================================
+     MAIN CONTENT (blog-style with sidebar)
+     ===================================================== -->
+<main id="main-content">
+  <!-- ── SIDEBAR (shown only after JSON load) ──────────────────── -->
+  <aside id="blog-sidebar" class="blog-sidebar hidden">
+    <nav id="tab-nav" role="tablist" aria-label="Analytics Phases">
+      <button type="button" class="tab-arrow tab-arrow-prev" title="Previous phase" aria-label="Previous phase">‹</button>
+      <button class="tab-btn active" role="tab" aria-selected="true"  data-tab="origin">Origin</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" data-tab="study">Data Study</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" data-tab="formats">Formats &amp; Timing</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" data-tab="behavior">Behavior</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" data-tab="specialists">Specialists</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" data-tab="leaderboards">Leaderboards</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" data-tab="museum">Museum</button>
+      <button type="button" class="tab-arrow tab-arrow-next" title="Next phase" aria-label="Next phase">›</button>
+    </nav>
+  </aside>
+
+  <!-- ── MAIN COLUMN (blog content) ──────────────────────── -->
+  <div class="blog-column">
+
+    <!-- FILE PICKER (visible if auto-fetch fails) -->
+    <div id="file-picker-section" class="file-picker-card hidden">
+      <div class="file-picker-label">⭐ load your data</div>
+      <label class="file-picker-btn" for="jsonFileInput">
+        📂 Choose JSON File
+        <input type="file" id="jsonFileInput" accept=".json" />
+      </label>
+      <p class="file-picker-note" id="filePickerStatus"></p>
+    </div>
+
+    <!-- LOADING STATE (auto-fetch in progress) -->
+    <div id="loading-state" class="loading-state hidden">
+      <div class="loading-star">⭐</div>
+      <div class="loading-text">Loading starboard data…</div>
+    </div>
+
+    <!-- Everything below is hidden until JSON loads -->
+    <div id="app-shell" class="hidden">
+
+      <!-- ── HERO (stars badge shown after JSON load) ─────────────────────────────────── -->
+      <section id="hero-section" class="hero-section">
+        <div class="hero-star-count header-stars-badge" id="heroStarsBadge">
+          <span class="stars-badge-emoji">⭐</span>
+          <span class="hero-star-number" id="heroStarNumber">—</span>
+          <span class="stars-badge-label">total stars</span>
+        </div>
+        <div class="hero-meta" id="heroMeta">
+          <span>— entries</span>
+          <span class="hero-dot">·</span>
+          <span>— unique users</span>
+          <span class="hero-dot">·</span>
+          <span>9 years</span>
+        </div>
+      </section>
+
+      <div class="section-divider glitter-divider" aria-hidden="true">
+        <span class="glitter-star">✦</span><span class="glitter-star">✧</span><span class="glitter-star">✦</span><span class="glitter-star">✦</span><span class="glitter-star">✧</span><span class="glitter-star">✦</span><span class="glitter-star">✧</span><span class="glitter-star">✦</span>
+      </div>
+
+      <!-- ── RANDOM MESSAGE ROLLER ──────────────────── -->
+      <section id="random-roller" class="random-roller">
+        <div class="random-header">
+          <span class="random-label">✨ Message of the Moment</span>
+          <button id="btnRandom" class="btn-random">🎲 New Random</button>
+        </div>
+        <div id="randomCard" class="discord-card discord-card--empty">
+          <span class="placeholder-text">Click 🎲 to pull a random starred message</span>
+        </div>
+      </section>
+
+      <div class="section-divider glitter-divider" aria-hidden="true">
+        <span class="glitter-star">✦</span><span class="glitter-star">✧</span><span class="glitter-star">✦</span><span class="glitter-star">✦</span><span class="glitter-star">✧</span><span class="glitter-star">✦</span><span class="glitter-star">✧</span><span class="glitter-star">✦</span>
+      </div>
+
+      <!-- ════════════════════════════════════════════
+           TAB PANELS
+           ════════════════════════════════════════════ -->
+
+      <!-- ── PHASE 1: THE ORIGIN ─────────────────── -->
+      <div class="tab-panel active" id="panel-origin">
+        <div class="phase-label">Phase 1</div>
+        <h2 class="phase-title">The Origin</h2>
+
+        <div class="analytics-section" data-section="C12">
+          <div class="section-header">
+            <span class="section-key">C12</span>
+            <h3 class="section-title">First Blood</h3>
+            <div class="mode-toggle">
+              <button class="mode-btn active" data-mode="1">Card</button>
+              <button class="mode-btn"        data-mode="2">Table</button>
+            </div>
+          </div>
+          <p class="section-description">The very first message ever to make the starboard.</p>
+          <div class="section-body" data-mode-view="1">
+            <!-- JS populates -->
+            <div class="section-loading">⏳ loading…</div>
+          </div>
+          <div class="section-copy-row">
+            <button class="btn-copy-discord">📋 Copy for Discord</button>
+            <button class="btn-download-txt">💾 Download .txt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PHASE 2: THE DATA STUDY ─────────────── -->
+      <div class="tab-panel" id="panel-study">
+        <div class="phase-label">Phase 2</div>
+        <h2 class="phase-title">The Data Study</h2>
+
+        <!-- A1 -->
+        <div class="analytics-section" data-section="A1">
+          <div class="section-header">
+            <span class="section-key">A1</span>
+            <h3 class="section-title">Starflation Index</h3>
+            <div class="mode-toggle">
+              <button class="mode-btn" data-mode="1">Card</button>
+              <button class="mode-btn active" data-mode="2">Table</button>
+            </div>
+          </div>
+          <p class="section-description" id="desc-A1"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row">
+            <button class="btn-copy-discord">📋 Copy for Discord</button>
+            <button class="btn-download-txt">💾 Download .txt</button>
+          </div>
+        </div>
+
+        <!-- A7 -->
+        <div class="analytics-section" data-section="A7">
+          <div class="section-header">
+            <span class="section-key">A7</span>
+            <h3 class="section-title">The Shouting Match</h3>
+            <div class="mode-toggle">
+              <button class="mode-btn" data-mode="1">Card</button>
+              <button class="mode-btn active" data-mode="2">Table</button>
+            </div>
+          </div>
+          <p class="section-description" id="desc-A7"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row">
+            <button class="btn-copy-discord">📋 Copy for Discord</button>
+            <button class="btn-download-txt">💾 Download .txt</button>
+          </div>
+        </div>
+
+        <!-- A2 -->
+        <div class="analytics-section" data-section="A2">
+          <div class="section-header">
+            <span class="section-key">A2</span>
+            <h3 class="section-title">Gini Coefficient</h3>
+            <div class="mode-toggle">
+              <button class="mode-btn" data-mode="1">Card</button>
+              <button class="mode-btn active" data-mode="2">Table</button>
+            </div>
+          </div>
+          <p class="section-description" id="desc-A2"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row">
+            <button class="btn-copy-discord">📋 Copy for Discord</button>
+            <button class="btn-download-txt">💾 Download .txt</button>
+          </div>
+        </div>
+
+        <!-- A4 -->
+        <div class="analytics-section" data-section="A4">
+          <div class="section-header">
+            <span class="section-key">A4</span>
+            <h3 class="section-title">Stars vs Length Correlation</h3>
+            <div class="mode-toggle">
+              <button class="mode-btn" data-mode="1">Card</button>
+              <button class="mode-btn active" data-mode="2">Table</button>
+            </div>
+          </div>
+          <p class="section-description" id="desc-A4"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row">
+            <button class="btn-copy-discord">📋 Copy for Discord</button>
+            <button class="btn-download-txt">💾 Download .txt</button>
+          </div>
+        </div>
+
+        <!-- A6 -->
+        <div class="analytics-section" data-section="A6">
+          <div class="section-header">
+            <span class="section-key">A6</span>
+            <h3 class="section-title">The Dictionary of Clout</h3>
+            <div class="mode-toggle">
+              <button class="mode-btn" data-mode="1">Card</button>
+              <button class="mode-btn active" data-mode="2">Table</button>
+            </div>
+          </div>
+          <p class="section-description" id="desc-A6"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row">
+            <button class="btn-copy-discord">📋 Copy for Discord</button>
+            <button class="btn-download-txt">💾 Download .txt</button>
+          </div>
+        </div>
+
+        <!-- A8 -->
+        <div class="analytics-section" data-section="A8">
+          <div class="section-header">
+            <span class="section-key">A8</span>
+            <h3 class="section-title">The Interrogator</h3>
+            <div class="mode-toggle">
+              <button class="mode-btn" data-mode="1">Card</button>
+              <button class="mode-btn active" data-mode="2">Table</button>
+            </div>
+          </div>
+          <p class="section-description" id="desc-A8"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row">
+            <button class="btn-copy-discord">📋 Copy for Discord</button>
+            <button class="btn-download-txt">💾 Download .txt</button>
+          </div>
+        </div>
+
+        <!-- A11 -->
+        <div class="analytics-section" data-section="A11">
+          <div class="section-header">
+            <span class="section-key">A11</span>
+            <h3 class="section-title">The Essay vs The Quip</h3>
+            <div class="mode-toggle">
+              <button class="mode-btn" data-mode="1">Card</button>
+              <button class="mode-btn active" data-mode="2">Table</button>
+            </div>
+          </div>
+          <p class="section-description" id="desc-A11"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row">
+            <button class="btn-copy-discord">📋 Copy for Discord</button>
+            <button class="btn-download-txt">💾 Download .txt</button>
+          </div>
+        </div>
+
+        <!-- A13 -->
+        <div class="analytics-section" data-section="A13">
+          <div class="section-header">
+            <span class="section-key">A13</span>
+            <h3 class="section-title">The Fourth Wall</h3>
+            <div class="mode-toggle">
+              <button class="mode-btn" data-mode="1">Card</button>
+              <button class="mode-btn active" data-mode="2">Table</button>
+            </div>
+          </div>
+          <p class="section-description" id="desc-A13"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row">
+            <button class="btn-copy-discord">📋 Copy for Discord</button>
+            <button class="btn-download-txt">💾 Download .txt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PHASE 3: FORMATS & TIMING ──────────── -->
+      <div class="tab-panel" id="panel-formats">
+        <div class="phase-label">Phase 3</div>
+        <h2 class="phase-title">Formats &amp; Timing</h2>
+
+        <div class="analytics-section" data-section="B9">
+          <div class="section-header"><span class="section-key">B9</span><h3 class="section-title">Day of Week Breakdown</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B9"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B11">
+          <div class="section-header"><span class="section-key">B11</span><h3 class="section-title">The Ghost Hours</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B11"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B3">
+          <div class="section-header"><span class="section-key">B3</span><h3 class="section-title">Vampire Hours</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B3"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C2">
+          <div class="section-header"><span class="section-key">C2</span><h3 class="section-title">The Multimedia Multiplier</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C2"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C7">
+          <div class="section-header"><span class="section-key">C7</span><h3 class="section-title">The Screenshot Epidemic</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C7"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C4">
+          <div class="section-header"><span class="section-key">C4</span><h3 class="section-title">GIF vs Image Showdown</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C4"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+      </div>
+
+      <!-- ── PHASE 4: BEHAVIOR & EVENTS ─────────── -->
+      <div class="tab-panel" id="panel-behavior">
+        <div class="phase-label">Phase 4</div>
+        <h2 class="phase-title">Behavior &amp; Events</h2>
+
+        <div class="analytics-section" data-section="B1">
+          <div class="section-header"><span class="section-key">B1</span><h3 class="section-title">Hot-Hand Effect</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B1"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B10">
+          <div class="section-header"><span class="section-key">B10</span><h3 class="section-title">The Night the Stars Aligned</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B10"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B2">
+          <div class="section-header"><span class="section-key">B2</span><h3 class="section-title">Discovery Gap</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B2"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C27">
+          <div class="section-header"><span class="section-key">C27</span><h3 class="section-title">The Speed Runner</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C27"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B13">
+          <div class="section-header"><span class="section-key">B13</span><h3 class="section-title">The Slow Burn</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B13"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C15">
+          <div class="section-header"><span class="section-key">C15</span><h3 class="section-title">Star Velocity Hall of Fame</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C15"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B5">
+          <div class="section-header"><span class="section-key">B5</span><h3 class="section-title">The Reliable One</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B5"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B6">
+          <div class="section-header"><span class="section-key">B6</span><h3 class="section-title">The Cluster Cannon</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B6"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="A5">
+          <div class="section-header"><span class="section-key">A5</span><h3 class="section-title">Streak Tracking</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-A5"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B7">
+          <div class="section-header"><span class="section-key">B7</span><h3 class="section-title">The Underdog Texts</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B7"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B14">
+          <div class="section-header"><span class="section-key">B14</span><h3 class="section-title">Don't Touch Grass Challenge</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B14"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C3">
+          <div class="section-header"><span class="section-key">C3</span><h3 class="section-title">The Extension Leaderboard</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C3"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C5">
+          <div class="section-header"><span class="section-key">C5</span><h3 class="section-title">The Video Drops</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C5"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C14">
+          <div class="section-header"><span class="section-key">C14</span><h3 class="section-title">The Monopoly Day</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C14"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C16">
+          <div class="section-header"><span class="section-key">C16</span><h3 class="section-title">The Repeat Customer</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C16"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C17">
+          <div class="section-header"><span class="section-key">C17</span><h3 class="section-title">The Sleeper Agent</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C17"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C18">
+          <div class="section-header"><span class="section-key">C18</span><h3 class="section-title">The Avalanche</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C18"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+      </div>
+
+      <!-- ── PHASE 5: THE SPECIALISTS ───────────── -->
+      <div class="tab-panel" id="panel-specialists">
+        <div class="phase-label">Phase 5</div>
+        <h2 class="phase-title">The Specialists</h2>
+
+        <div class="analytics-section" data-section="C11">
+          <div class="section-header"><span class="section-key">C11</span><h3 class="section-title">The Snipers</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C11"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C28">
+          <div class="section-header"><span class="section-key">C28</span><h3 class="section-title">The Librarian</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C28"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C29">
+          <div class="section-header"><span class="section-key">C29</span><h3 class="section-title">King of the Hill</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C29"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C8">
+          <div class="section-header"><span class="section-key">C8</span><h3 class="section-title">The Shooting Star</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C8"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C6">
+          <div class="section-header"><span class="section-key">C6</span><h3 class="section-title">Filename Hall of Fame</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C6"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C10">
+          <div class="section-header"><span class="section-key">C10</span><h3 class="section-title">The Comeback Post</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C10"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C13">
+          <div class="section-header"><span class="section-key">C13</span><h3 class="section-title">The Dormant Volcano</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C13"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C24">
+          <div class="section-header"><span class="section-key">C24</span><h3 class="section-title">The Boomerang</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C24"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C31">
+          <div class="section-header"><span class="section-key">C31</span><h3 class="section-title">The Crossover</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C31"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C30">
+          <div class="section-header"><span class="section-key">C30</span><h3 class="section-title">The Floor Raiser</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C30"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+      </div>
+
+      <!-- ── PHASE 6: THE LEADERBOARDS ──────────── -->
+      <div class="tab-panel" id="panel-leaderboards">
+        <div class="phase-label">Phase 6</div>
+        <h2 class="phase-title">The Leaderboards</h2>
+
+        <div class="analytics-section" data-section="L1">
+          <div class="section-header"><span class="section-key">L1</span><h3 class="section-title">Most Stars</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-L1"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="L2">
+          <div class="section-header"><span class="section-key">L2</span><h3 class="section-title">Most Entries</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-L2"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="A3">
+          <div class="section-header"><span class="section-key">A3</span><h3 class="section-title">H-Index</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-A3"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="B12">
+          <div class="section-header"><span class="section-key">B12</span><h3 class="section-title">Monthly GOAT</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-B12"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <div class="analytics-section" data-section="C26">
+          <div class="section-header"><span class="section-key">C26</span><h3 class="section-title">The Vintage Year</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C26"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+      </div>
+
+      <!-- ── PHASE 7: THE MUSEUM / FINALE ───────── -->
+      <div class="tab-panel" id="panel-museum">
+        <div class="phase-label">Phase 7</div>
+        <h2 class="phase-title">The Museum &amp; Finale</h2>
+
+        <div class="analytics-section" data-section="C1">
+          <div class="section-header"><span class="section-key">C1</span><h3 class="section-title">Starboard Museum</h3><div class="mode-toggle"><button class="mode-btn active" data-mode="1">Card</button><button class="mode-btn" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-C1"></p>
+          <div class="section-body" data-mode-view="1"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+
+        <!-- LORENZ CURVE IMAGE slot -->
+        <div class="lorenz-image-block">
+          <h3 class="lorenz-title">⭐ Distribution (Lorenz Curve)</h3>
+          <img id="lorenzImg" src="lorenz_curve.png" alt="Lorenz Curve" class="lorenz-wide" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='block';this.parentElement.classList.add('lorenz-missing')" />
+          <div class="lorenz-fallback" style="display:none;">⚠️ lorenz_curve.png not found — please ensure the file is in the same directory</div>
+          <p class="lorenz-caption">Gini = 0.793 — as seen in A2</p>
+        </div>
+
+        <!-- GINI COMPARISON CHART -->
+        <div class="gini-comparison-block">
+          <h3 class="gini-comparison-title">📊 Gini Index Comparison</h3>
+          <div class="gini-comparison-table">
+            <table class="gini-table">
+              <thead>
+                <tr>
+                  <th>Country</th>
+                  <th>Gini Index</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Slovakia</td><td>0.22</td></tr>
+                <tr><td>Germany</td><td>0.30</td></tr>
+                <tr><td>United Kingdom</td><td>0.33</td></tr>
+                <tr><td>United States</td><td>0.41</td></tr>
+                <tr><td>South Africa</td><td>0.67</td></tr>
+                <tr class="gini-highlight"><td><strong>Starboard</strong></td><td><strong>0.793</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="analytics-section" data-section="Z">
+          <div class="section-header"><span class="section-key">Z</span><h3 class="section-title">Server Totals</h3><div class="mode-toggle"><button class="mode-btn" data-mode="1">Card</button><button class="mode-btn active" data-mode="2">Table</button></div></div>
+          <p class="section-description" id="desc-Z"></p>
+          <div class="section-body" data-mode-view="2"><div class="section-loading">⏳ loading…</div></div>
+          <div class="section-copy-row"><button class="btn-copy-discord">📋 Copy for Discord</button><button class="btn-download-txt">💾 Download .txt</button></div>
+        </div>
+      </div>
+
+    </div><!-- /app-shell -->
+  </div><!-- /blog-column -->
+</main>
+
+<!-- =====================================================
+     FOOTER
+     ===================================================== -->
+<footer id="site-footer">
+  <div class="footer-inner">
+    <div class="footer-glitter" aria-hidden="true">
+      <span class="glitter-star">✦</span><span class="glitter-star">✧</span><span class="glitter-star">✦</span><span class="glitter-star">✧</span><span class="glitter-star">✦</span>
+    </div>
+    <p class="footer-text">generated with ⭐ · data through <span id="footerDateRange">—</span></p>
+    <p class="footer-text footer-small">discord starboard analytics · github pages</p>
+  </div>
+</footer>
+
+<!-- Toast notification (copy feedback) -->
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
